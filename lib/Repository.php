@@ -23,7 +23,7 @@ class KKA_Repository
         $in = $this->ids($ids);
         $recs = [];
         $sql = "SELECT b.biblio_id, b.title, b.sor, b.edition, b.isbn_issn, b.publish_year, b.collation,
-                       b.series_title, b.call_number, b.notes, p.publisher_name, pl.place_name, g.gmd_name
+                       b.series_title, b.call_number, b.classification, b.notes, p.publisher_name, pl.place_name, g.gmd_name
                 FROM biblio b
                 LEFT JOIN mst_publisher p ON p.publisher_id = b.publisher_id
                 LEFT JOIN mst_place pl ON pl.place_id = b.publish_place_id
@@ -41,6 +41,7 @@ class KKA_Repository
                 'collation'   => $r['collation'],
                 'series'      => $r['series_title'],
                 'call_number' => $r['call_number'],
+                'classification' => isset($r['classification']) ? $r['classification'] : '',
                 'notes'       => $r['notes'],
                 'publisher'   => $r['publisher_name'],
                 'place'       => $r['place_name'],
@@ -103,7 +104,7 @@ class KKA_Repository
         $rows = [];
         $offset = max(0, (int)$offset);
         $limit = max(1, (int)$limit);
-        $q = $this->db->query("SELECT b.biblio_id, b.title, b.call_number, b.publish_year
+        $q = $this->db->query("SELECT b.biblio_id, b.title, b.call_number, b.classification, b.publish_year
                                FROM biblio b WHERE $where
                                ORDER BY b.last_update DESC, b.biblio_id DESC LIMIT $offset, $limit");
         while ($q && $r = $q->fetch_assoc()) $rows[] = $r;
