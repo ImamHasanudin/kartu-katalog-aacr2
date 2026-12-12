@@ -82,7 +82,7 @@ class KKA_CatalogCard
         $added     = $this->addedEntries($rec, $main);   // entri tambahan (romawi)
         $subjects  = $rec['subjects'];
         $tracing   = $this->tracing($subjects, $added);
-        $callLines = $this->callNumberLines($rec['call_number']);
+        $callLines = $this->cardCallNumber($rec, $main);
 
         $base = [
             'biblio_id'  => $rec['biblio_id'],
@@ -310,6 +310,71 @@ class KKA_CatalogCard
             $parts[] = $this->roman($r++) . '. ' . $label;
         }
         return $parts ? $this->endWith(implode('  ', $parts)) : '';
+    }
+
+    /**
+     * Nomor panggil di kartu.
+     * Entri utama judul (mis. > 3 pengarang): nomor klas + 3 huruf pertama judul (kapital)
+     * + 1 huruf pertama judul (kecil), kata sandang awal (The, A, An, ...) dilewati.
+     * Contoh: "Metodologi penelitian kualitatif", klas 001.42 -> 001.42 / MET / m
+     */
+    public function cardCallNumber(array $rec, array $main)
+    {
+        $lines = $this->callNumberLines($rec['call_number']);
+        $auto = $main['type'] === self::MAIN_TITLE
+            ? !empty($this->cfg['auto_call_number_title_main'])
+            : !empty($this->cfg['auto_call_number_author_main']);
+        if (!$auto) return $lines;
+
+        // awalan (R, REF, S, ...) dan nomor klas dari nomor panggil yang ada / kolom klasifikasi
+        $prefix = [];
+        $class = '';
+        foreach ($lines as $l) {
+            if (preg_match('/^\d/', $l)) { $class = $l; break; }
+            if (count($prefix) < 2 && mb_strlen($l) <= 4 && !$class) $prefix[] = $l;
+        }
+        if ($class === '' && !empty($rec['classification'])) {
+            $c = trim(preg_split('/\s+/', trim($rec['classification']))[0]);
+            if (preg_match('/^\d/', $c)) $class = $c;
+        }
+        if ($class === '') return $lines;   // tidak ada nomor klas: biarkan apa adanya
+
+        $titleWord = $this->filingTitle($rec['title']);
+        if ($main['type'] === self::MAIN_TITLE) {
+            $letters = $this->firstLetters($titleWord, 3);
+        } else {
+            $surname = trim(explode(',', $main['author']['name'], 2)[0]);
+            $letters = $this->firstLetters($surname, 3);
+        }
+        if ($letters === '') return $lines;
+        $out = array_merge($prefix, [$class, mb_strtoupper($letters, 'UTF-8')]);
+        if (!empty($this->cfg['call_title_letter'])) {
+            $out[] = mb_strtolower($this->firstLetters($titleWord, 1), 'UTF-8');
+        }
+        return $out;
+    }
+
+    /** Judul tanpa kata sandang awal (aturan penjajaran) */
+    public function filingTitle($title)
+    {
+        $t = $this->titleProper($title);
+        $arts = isset($this->cfg['initial_articles']) ? $this->cfg['initial_articles'] : [];
+        foreach ($arts as $a) {
+            $a = trim($a);
+            if ($a === '') continue;
+            $sep = mb_substr($a, -1) === "'" ? '' : '\s+';
+            if (preg_match('/^' . preg_quote($a, '/') . $sep . '/iu', $t, $m)) {
+                $rest = trim(mb_substr($t, mb_strlen($m[0])));
+                if ($rest !== '') return $rest;
+            }
+        }
+        return $t;
+    }
+
+    private function firstLetters($s, $n)
+    {
+        $only = preg_replace('/[^\p{L}\p{N}]+/u', '', (string)$s);
+        return mb_substr($only, 0, $n, 'UTF-8');
     }
 
     public function callNumberLines($cn)
