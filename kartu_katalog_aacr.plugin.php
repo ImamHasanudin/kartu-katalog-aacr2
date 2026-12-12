@@ -1,11 +1,11 @@
 <?php
 /**
  * Plugin Name: Kartu Katalog AACR2
- * Plugin URI: -
+ * Plugin URI: https://github.com/ImamHasanudin/kartu-katalog-aacr2.git
  * Description: Cetak kartu katalog AACR2
  * Version: 1.0.0
  * Author: Imam Hasanudin
- * Author URI: -
+ * Author URI: https://github.com/ImamHasanudin/
  */
 
 // get plugin instance
