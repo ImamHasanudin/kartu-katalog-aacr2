@@ -32,6 +32,17 @@ return [
     'added_entry_translators'=> true,  // buat entri tambahan untuk penerjemah
     'max_added_per_role'     => 3,
 
+    // ---- Nomor panggil di kartu ----
+    // Entri utama judul (> 3 pengarang, karya suntingan, tanpa pengarang):
+    // nomor klas + 3 huruf pertama judul + 1 huruf pertama judul, mis. 001.42 / MET / m
+    'auto_call_number_title_main'  => true,
+    // Entri utama pengarang: nomor klas + 3 huruf nama entri + 1 huruf judul.
+    // Default false = pakai nomor panggil yang sudah diisi pustakawan di SLiMS.
+    'auto_call_number_author_main' => false,
+    'call_title_letter'            => true,  // baris huruf kecil (1 huruf pertama judul)
+    // kata sandang awal judul yang dilewati saat mengambil huruf (aturan penjajaran)
+    'initial_articles' => ['The', 'A', 'An', 'Le', 'La', 'Les', "L'", 'Der', 'Die', 'Das', 'El', 'Los', 'Las'],
+
     // ---- Istilah ----
     'et_al'          => "...\u{00A0}[et\u{00A0}al.]", // spasi tak terputus agar tidak terpenggal
     'no_place'       => '[S.l.]',
