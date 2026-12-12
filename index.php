@@ -174,7 +174,11 @@ $pages    = max(1, (int)ceil($total / $perPage));
         <td><?= $kka_e($r['title']) ?><?= $r['publish_year'] ? ' <span class="text-muted">(' . $kka_e($r['publish_year']) . ')</span>' : '' ?></td>
         <td><?= $kka_e(implode('; ', $names)) ?></td>
         <td><?= $kka_e($r['call_number']) ?></td>
-        <td><span class="badge <?= $badge ?>"><?= $label ?></span><br><small class="text-muted"><?= $kka_e($me['reason']) ?></small></td>
+        <td><span class="badge <?= $badge ?>"><?= $label ?></span><br><small class="text-muted"><?= $kka_e($me['reason']) ?></small>
+          <?php $cardCall = implode(' ', $builder->cardCallNumber(['call_number' => $r['call_number'], 'classification' => isset($r['classification']) ? $r['classification'] : '', 'title' => $r['title']], $me)); ?>
+          <?php if ($cardCall !== '' && $cardCall !== trim((string)$r['call_number'])): ?>
+            <br><small>No. panggil di kartu: <strong><?= $kka_e($cardCall) ?></strong></small>
+          <?php endif; ?></td>
       </tr>
     <?php endforeach; ?>
     </tbody>
