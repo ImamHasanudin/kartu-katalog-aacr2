@@ -48,15 +48,18 @@ class KKA_Renderer
             if ($i === 0 && $titleMain) {
                 // indensi gantung (hanging indention) bila entri utama judul
                 $h .= '<p class="kk-hanging">' . $this->e($p) . '</p>';
+            } elseif ($titleMain) {
+                // paragraf berikutnya tetap menggantung di indensi kedua
+                $h .= '<p class="kk-hang-para">' . $this->e($p) . '</p>';
             } else {
                 $h .= '<p class="kk-para' . ($i === 0 ? ' kk-title' : '') . '">' . $this->e($p) . '</p>';
             }
         }
         foreach ($c['extra'] as $x) {
-            $h .= '<p class="kk-para kk-extra">' . $this->e($x) . '</p>';
+            $h .= '<p class="' . ($titleMain ? 'kk-hang-para' : 'kk-para') . ' kk-extra">' . $this->e($x) . '</p>';
         }
         if ($c['tracing'] !== '') {
-            $h .= '<p class="kk-tracing">' . $this->e($c['tracing']) . '</p>';
+            $h .= '<p class="kk-tracing' . ($titleMain ? ' kk-tracing-hang' : '') . '">' . $this->e($c['tracing']) . '</p>';
         }
         $h .= '</div>';
         if (!empty($this->cfg['show_hole_guide'])) $h .= '<div class="kk-hole"></div>';
@@ -118,7 +121,9 @@ html,body{margin:0;padding:0;background:#e9e7e1;font-family:{$c['font_family']};
 .kk-para{padding-left:{$i1}ch;text-indent:{$diff}ch}
 .kk-hanging{padding-left:{$i2}ch;text-indent:-{$diff}ch}
 .kk-para + .kk-para,.kk-hanging + .kk-para{margin-top:0}
+.kk-hang-para{padding-left:{$i2}ch;text-indent:0}
 .kk-tracing{padding-left:{$i1}ch;white-space:pre-wrap;margin-top:1.22em !important}
+.kk-tracing-hang{padding-left:{$i2}ch}
 .kk-hole{position:absolute;left:50%;bottom:3mm;width:7mm;height:7mm;margin-left:-3.5mm;border:0.2mm dashed #bbb;border-radius:50%}
 .kk-warn{display:none;position:absolute;left:0;right:0;bottom:0;background:#c0392b;color:#fff;font:7pt system-ui,Arial,sans-serif;text-align:center;padding:.5mm}
 .kk-card.overflow .kk-warn{display:block}
