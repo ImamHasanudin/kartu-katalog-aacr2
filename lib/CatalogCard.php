@@ -315,8 +315,9 @@ class KKA_CatalogCard
     /**
      * Nomor panggil di kartu.
      * Entri utama judul (mis. > 3 pengarang): nomor klas + 3 huruf pertama judul (kapital)
-     * + 1 huruf pertama judul (kecil), kata sandang awal (The, A, An, ...) dilewati.
-     * Contoh: "Metodologi penelitian kualitatif", klas 001.42 -> 001.42 / MET / m
+     * saja (tanpa huruf kecil, karena 3 huruf itu sudah dari judul); kata sandang awal
+     * (The, A, An, ...) dilewati. Contoh: "Metodologi penelitian kualitatif", klas 001.42 -> 001.42 / MET
+     * Entri utama pengarang (bila diaktifkan): klas + 3 huruf nama + 1 huruf judul (kecil).
      */
     public function cardCallNumber(array $rec, array $main)
     {
@@ -348,7 +349,7 @@ class KKA_CatalogCard
         }
         if ($letters === '') return $lines;
         $out = array_merge($prefix, [$class, mb_strtoupper($letters, 'UTF-8')]);
-        if (!empty($this->cfg['call_title_letter'])) {
+        if ($main['type'] !== self::MAIN_TITLE && !empty($this->cfg['call_title_letter'])) {
             $out[] = mb_strtolower($this->firstLetters($titleWord, 1), 'UTF-8');
         }
         return $out;
