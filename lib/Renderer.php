@@ -25,11 +25,19 @@ class KKA_Renderer
         $h .= '<div class="kk-kind">' . $this->e($c['kind']) . '</div>';
         $h .= '<div class="kk-inner">';
 
-        // nomor panggil (margin kiri)
+        // nomor panggil (margin kiri): baris ke-2 (3 huruf) sejajar dengan tajuk entri utama
+        // (atau baris judul bila entri utama judul); nomor klas naik satu baris di atasnya.
+        $callHtml = '';
+        $anchorCls = '';
         if ($c['call']) {
-            $h .= '<div class="kk-call">';
-            foreach ($c['call'] as $l) $h .= '<div>' . $this->e($l) . '</div>';
-            $h .= '</div>';
+            $twoUp = count($c['call']) >= 2;
+            $callHtml = '<span class="kk-call' . ($twoUp ? ' kk-call-up' : '') . '">';
+            foreach ($c['call'] as $l) $callHtml .= '<span>' . $this->e($l) . '</span>';
+            $callHtml .= '</span>';
+            $anchorCls = ' kk-anchor';
+            // satu baris untuk nomor klas di atas tajuk; pada kartu tambahan, tajuk tambahan
+            // berada di atas baris nomor klas (posisi nomor panggil sama dengan kartu utama)
+            if ($twoUp) $anchorCls .= ' kk-anchor-gap';
         }
 
         // tajuk entri tambahan (di atas tajuk entri utama, indensi kedua)
@@ -40,19 +48,22 @@ class KKA_Renderer
 
         // tajuk entri utama (indensi pertama)
         if (!$titleMain && $c['heading'] !== null) {
-            $h .= '<p class="kk-heading">' . $this->e($c['heading']) . '</p>';
+            $h .= '<p class="kk-heading' . $anchorCls . '">' . $callHtml . $this->e($c['heading']) . '</p>';
+            $callHtml = '';
         }
 
         // deskripsi
         foreach ($c['body'] as $i => $p) {
+            $anchor = ($i === 0 && $callHtml !== '') ? $anchorCls : '';
+            $lead = $anchor !== '' ? $callHtml : '';
             if ($i === 0 && $titleMain) {
                 // indensi gantung (hanging indention) bila entri utama judul
-                $h .= '<p class="kk-hanging">' . $this->e($p) . '</p>';
+                $h .= '<p class="kk-hanging' . $anchor . '">' . $lead . $this->e($p) . '</p>';
             } elseif ($titleMain) {
                 // paragraf berikutnya tetap menggantung di indensi kedua
                 $h .= '<p class="kk-hang-para">' . $this->e($p) . '</p>';
             } else {
-                $h .= '<p class="kk-para' . ($i === 0 ? ' kk-title' : '') . '">' . $this->e($p) . '</p>';
+                $h .= '<p class="kk-para' . ($i === 0 ? ' kk-title' : '') . $anchor . '">' . $lead . $this->e($p) . '</p>';
             }
         }
         foreach ($c['extra'] as $x) {
@@ -82,6 +93,7 @@ class KKA_Renderer
         $i1 = max(1, (int)$c['pos_indent1']) - 1;
         $i2 = max(1, (int)$c['pos_indent2']) - 1;
         $diff = $i2 - $i1;
+        $callW = max(1, $i1 - $pc);
         $fs = (float)$c['font_size_pt'];
         $fsMin = (float)$c['font_size_min_pt'];
 
@@ -114,7 +126,11 @@ html,body{margin:0;padding:0;background:#e9e7e1;font-family:{$c['font_family']};
 .kk-kind{position:absolute;top:1.2mm;right:2.5mm;font:6.5pt system-ui,Arial,sans-serif;color:#9a8f7a;text-transform:uppercase;letter-spacing:.04em}
 .kk-inner{position:absolute;left:0;right:4mm;top:5mm;bottom:12mm}
 .kk-inner p{margin:0;overflow-wrap:anywhere}
-.kk-call{position:absolute;left:{$pc}ch;top:0;width:{$i1}ch;padding-right:1ch;overflow-wrap:anywhere}
+.kk-anchor{position:relative}
+.kk-anchor-gap{margin-top:1.22em !important}
+.kk-call{position:absolute;left:{$pc}ch;top:0;width:{$callW}ch;text-indent:0;overflow-wrap:anywhere}
+.kk-call span{display:block}
+.kk-call-up{top:-1.22em}
 .kk-added{padding-left:{$i2}ch}
 .kk-subject{font-weight:normal}
 .kk-heading{padding-left:{$i1}ch}
